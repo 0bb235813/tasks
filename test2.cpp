@@ -1,15 +1,19 @@
-#include <iostream>
+#include <cassert>
+#include <cstddef>
+#include <string>
 #include <string_view>
 
 class split_iterator
 {
 public:
     split_iterator() : finaly(true) {}
-    split_iterator (std::string_view& s, char c) : str{s}, ch{c} {}
+    split_iterator (std::string_view& s, char c) : str{s}, ch{c} {
+        helper();
+    }
 
     split_iterator& operator++()
     {
-        if (index == str.size()-1) {
+        if (next == std::string_view::npos) {
             finaly = true;
             return *this;
         }
@@ -17,10 +21,9 @@ public:
         return *this;
     }
 
-    char operator*()
+    std::string_view& operator*()
     {
-        if (space) return ' ';
-        return str[index];
+        return curr;
     }
 
     bool operator==(const split_iterator& other) const {
@@ -34,34 +37,38 @@ public:
 private:
     void helper()
     {
-        index+=2;
-        if (index >= str.size()) {
-            if (str[index-1] == ch) {
-                --index;
-                space = true;
-            }
+        next = str.find(ch, pos);
+        if (next == std::string_view::npos) {
+            curr = (pos <= str.size()-1 ? str.substr(pos, str.size()-pos) : " ");
+            return;
         }
-        else if (str[index] == ch) {
-            --index;
-            space = true;
-        }
-        else space = false;
+        curr = (next-pos > 0 ? str.substr(pos, next-pos) : " ");
+        pos = next + 1;
     }
-    std::string_view str{};
+    size_t pos{};
+    size_t next{};
+    std::string_view str;
+    std::string_view curr;
     char ch{};
-    bool space=false;
-    unsigned index{};
     bool finaly = false;
 };
 
+std::string prnt (std::string_view s, char ch)
+{
+    std::string str;
+    split_iterator g (s, ch);
+    split_iterator end{};
+
+    for (; g != end; ++g)
+        str += *g;
+
+    return str;
+}
+
 int main()
 {
-    std::string_view str {"a,,b,"};
-    char ch = ',';
-    split_iterator g(str, ch);
-    split_iterator end{};
-    for (;g != end; ++g)
-    {
-        std::cout << *g << std::endl;
-    }
+    assert(prnt("a,,b,", ',') == std::string("a b "));
+    assert(prnt("abc", ',') == std::string("abc"));
+    assert(prnt("a,b,c,", ',') == std::string("abc "));
+    assert(prnt("a,,b,,c,", ',') == std::string("a b c "));
 }
