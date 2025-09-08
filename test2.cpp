@@ -39,10 +39,10 @@ private:
     {
         next = str.find(ch, pos);
         if (next == std::string_view::npos) {
-            curr = (pos <= str.size()-1 ? str.substr(pos, str.size()-pos) : " ");
+            curr = (pos <= str.size()-1 ? str.substr(pos, str.size()-pos) : "");
             return;
         }
-        curr = (next-pos > 0 ? str.substr(pos, next-pos) : " ");
+        curr = (next-pos > 0 ? str.substr(pos, next-pos) : "");
         pos = next + 1;
     }
     size_t pos{};
@@ -58,17 +58,21 @@ std::string prnt (std::string_view s, char ch)
     std::string str;
     split_iterator g (s, ch);
     split_iterator end{};
+    str += "[";
 
     for (; g != end; ++g)
-        str += *g;
+        str += std::string("\"") + std::string(*g) + std::string("\",");
 
+    str.pop_back();
+    str += "]";
     return str;
 }
 
 int main()
 {
-    assert(prnt("a,,b,", ',') == std::string("a b "));
-    assert(prnt("abc", ',') == std::string("abc"));
-    assert(prnt("a,b,c,", ',') == std::string("abc "));
-    assert(prnt("a,,b,,c,", ',') == std::string("a b c "));
+    assert(prnt("", ',') == std::string(R"([""])"));
+    assert(prnt("a,,b,", ',') == std::string(R"(["a","","b",""])"));
+    assert(prnt("abc", ',') == std::string(R"(["abc"])"));
+    assert(prnt("a,b,c,", ',') == std::string(R"(["a","b","c",""])"));
+    assert(prnt("a,,b,,c,", ',') == std::string(R"(["a","","b","","c",""])"));
 }
