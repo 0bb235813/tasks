@@ -74,5 +74,9 @@ int main()
     assert(prnt("a,,b,", ',') == std::string(R"(["a","","b",""])"));
     assert(prnt("abc", ',') == std::string(R"(["abc"])"));
     assert(prnt("a,b,c,", ',') == std::string(R"(["a","b","c",""])"));
+    assert(prnt("a,b123,c,", ',') == std::string(R"(["a","b123","c",""])"));
+    assert(prnt("a,b,c123", ',') == std::string(R"(["a","b","c123"])"));
+    assert(prnt("a123,b,c", ',') == std::string(R"(["a123","b","c"])"));
+    assert(prnt("a,b,c", ',') == std::string(R"(["a","b","c"])"));
     assert(prnt("a,,b,,c,", ',') == std::string(R"(["a","","b","","c",""])"));
 }
