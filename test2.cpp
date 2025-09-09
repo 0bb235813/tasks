@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cstddef>
+#include <iostream>
 #include <string>
 #include <string_view>
 
@@ -8,7 +9,7 @@ class split_iterator
 public:
     split_iterator() : finaly(true) {}
     split_iterator (std::string_view& s, char c) : str{s}, ch{c} {
-        helper();
+        nextp();
     }
 
     split_iterator& operator++()
@@ -17,7 +18,7 @@ public:
             finaly = true;
             return *this;
         }
-        helper();
+        nextp();
         return *this;
     }
 
@@ -35,11 +36,11 @@ public:
     }
 
 private:
-    void helper()
+    void nextp()
     {
         next = str.find(ch, pos);
         if (next == std::string_view::npos) {
-            curr = (pos <= str.size()-1 ? str.substr(pos, str.size()-pos) : "");
+            curr = (pos < str.size() ? str.substr(pos, str.size()-pos) : "");
             return;
         }
         curr = (next-pos > 0 ? str.substr(pos, next-pos) : "");
@@ -58,25 +59,23 @@ std::string prnt (std::string_view s, char ch)
     std::string str;
     split_iterator g (s, ch);
     split_iterator end{};
-    str += "[";
 
     for (; g != end; ++g)
-        str += std::string("\"") + std::string(*g) + std::string("\",");
+        str += std::string("[") + std::string(*g) + std::string("],");
 
     str.pop_back();
-    str += "]";
     return str;
 }
 
 int main()
 {
-    assert(prnt("", ',') == std::string(R"([""])"));
-    assert(prnt("a,,b,", ',') == std::string(R"(["a","","b",""])"));
-    assert(prnt("abc", ',') == std::string(R"(["abc"])"));
-    assert(prnt("a,b,c,", ',') == std::string(R"(["a","b","c",""])"));
-    assert(prnt("a,b123,c,", ',') == std::string(R"(["a","b123","c",""])"));
-    assert(prnt("a,b,c123", ',') == std::string(R"(["a","b","c123"])"));
-    assert(prnt("a123,b,c", ',') == std::string(R"(["a123","b","c"])"));
-    assert(prnt("a,b,c", ',') == std::string(R"(["a","b","c"])"));
-    assert(prnt("a,,b,,c,", ',') == std::string(R"(["a","","b","","c",""])"));
+    assert(prnt("", ',') == std::string(R"([])"));
+    assert(prnt("a,,b,", ',') == std::string(R"([a],[],[b],[])"));
+    assert(prnt("abc", ',') == std::string(R"([abc])"));
+    assert(prnt("a,b,c,", ',') == std::string(R"([a],[b],[c],[])"));
+    assert(prnt("a,b123,c,", ',') == std::string(R"([a],[b123],[c],[])"));
+    assert(prnt("a,b,c123", ',') == std::string(R"([a],[b],[c123])"));
+    assert(prnt("a123,b,c", ',') == std::string(R"([a123],[b],[c])"));
+    assert(prnt("a,b,c", ',') == std::string(R"([a],[b],[c])"));
+    assert(prnt("a,,b,,c,", ',') == std::string(R"([a],[],[b],[],[c],[])"));
 }
