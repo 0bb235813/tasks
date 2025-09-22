@@ -1,58 +1,58 @@
+#include <cstdint>
 #include <iostream>
-#include <type_traits>
-#include <vector>
+#include <optional>
+#include <string_view>
 
-using namespace std;
-
-template <typename T>
-T increment (T x)
+unsigned helper (std::string_view n)
 {
-    static_assert(is_integral_v<T>);
-    return x+1;
+    if (n.size() == 2)
+    {
+        int first = n[0]-48;
+        int second = n[1]-48;
+        //std::cout << first*10+second << std::endl;
+        return first*10+second;
+    }
+    //std::cout << n[0]-48 << std::endl;
+    return n[0]-48;
 }
 
-template <typename T>
-typename enable_if<is_floating_point<T>::value>::type describe (T)
+std::optional<unsigned> isInt (std::string_view n)
 {
-    cout << "floating point" << endl;
+    int first{}, second{};
+    if (n.size() == 2)
+    {
+        first = n[0]-48;
+        second = n[1]-48;
+    }
+    if (n.front() < 48 || n.front() > 57 || n.back() < 48 || n.back() > 57 || 
+            n.size() > 2 || n.empty() || (first*10+second) > 63) return std::nullopt;
+    return true;
 }
-
-template <typename T>
-typename enable_if<is_integral<T>::value>::type describe(T)
-{
-    cout << "integral" << endl;
-}
-
-template <typename T>
-void print_ptr (T x)
-{
-    static_assert(is_pointer_v<T>);
-}
-
-template <typename T>
-struct has_size
-{
-private:
-    template<typename U>
-    static auto test(int) -> decltype(declval<const U&>().size(), true_type{});
-
-    template <typename>
-    static false_type test (...);
-
-public:
-    using type = decltype(test<T>(0));
-    static constexpr bool value = type::value;
-};
 
 int main()
 {
-    static_assert(has_size<std::vector<int>>::value);
-    static_assert(!has_size<int>::value);
-    static_assert(is_same<has_size<std::vector<int>>::type, std::true_type>::value);
-    static_assert(is_same<has_size<int>::type, std::false_type>::value);
+    std::string_view nums {"1,3,60"};
+    uint64_t result{};
+    if (nums.empty()) return 0;
 
-    cout << has_size<int>::value << endl;
-    cout << has_size<vector<int>>::value << endl;
-    cout << is_same<has_size<vector<int>>::type, true_type>::value << endl;
-    cout << is_same<has_size<int>::type, std::false_type>::value << endl;
+    int start{};
+    for (int i{}; i < nums.size(); ++i)
+    {
+        uint64_t temp{};
+        int end{};
+        if (nums[i] == ',' || i == nums.size()-1) {
+            if (i == nums.size()-1) end = nums.size()-1;
+            else end = i-start;
+            std::string_view sstr = nums.substr(start, end);
+            if (!isInt(sstr)) {
+                std::cout << "Incorrect data" << std::endl;
+                return 0;
+                }
+            unsigned n = helper(sstr);
+            temp = 1ULL << n-1;
+            result = result | temp;
+            start = i+1;
+        }
+    }
+    std::cout << result << std::endl;
 }
