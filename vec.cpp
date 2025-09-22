@@ -12,6 +12,7 @@ class MyVector
 public:
     MyVector (initializer_list<T> list) 
     {
+        cout << "DEFAULT CONSTRUCTOP" << endl;
         size_ = capacity_ = list.size();
         ptr = make_unique<T[]>(size_);
         for (int i{}; i < list.size(); ++i)
@@ -36,6 +37,7 @@ public:
 
     MyVector (const MyVector& other)
     {
+        cout << "COPY CONSTRUCTOP" << endl;
         capacity_ = other.capacity_;
         size_ = other.size_;
         ptr = make_unique<T[]>(size_);
@@ -45,6 +47,7 @@ public:
 
     MyVector (MyVector&& other)
     {
+        cout << "MOVE CONSTRUCTOP" << endl;
         capacity_ = other.capacity_;
         size_ = other.size_;
         ptr.swap(other.ptr);
@@ -91,4 +94,6 @@ private:
 
 int main()
 {
+    MyVector<int> vec(MyVector<int>({1,2,3,4,5}));
+    vec.print();
 }
